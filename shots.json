@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover.png", "query": "?shot=cover&seed=1", "shows": "The board mid-fight: terraced desert, shade hexes, the Glass Archer pricing MARK on a foe, the three orders, and the Noon Warden's telegraphed slam." },
+  { "name": "2-combo.png", "query": "?shot=combo&seed=1", "shows": "A marked foe struck from its flank: the HIT panel names base, flank+rear, in sun and marked, with the damage range and a KILL." },
+  { "name": "3-camp.png", "query": "?shot=camp&seed=1", "shows": "The camp draft after a won map: three offers, the carried kit, and the drawn squad." },
+  { "name": "4-victory.png", "query": "?shot=victory&seed=1", "shows": "The victory ledger: rounds, foes felled, morale spent, maps cleared and medals." }
+]
