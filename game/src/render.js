@@ -13,7 +13,7 @@ const W = 1280;
 const H = 800;
 
 // The isometric projection: hex centers on a diamond grid, terraces lifted by height.
-export const VIEW = { W, H, tileW: 70, tileH: 33, lift: 24, cx: W * 0.5, cy: H * 0.57 };
+export const VIEW = { W, H, tileW: 88, tileH: 41, lift: 30, cx: W * 0.5, cy: H * 0.61 };
 
 // Bright palette: warm sand and gold board; saturated shade blues and violets; teal allies; rust foes.
 const PALETTE = {
@@ -212,9 +212,9 @@ export function drawUnits(ctx, battle, view = {}) {
     const cell = cellAt(battle, u.q, u.r);
     const p = project(u.q, u.r, cell?.height ?? 0);
     const active = view.activeId === u.id;
-    drawUnit(ctx, u.glyph, p.x, p.y - 6, 34, { side: u.side, active, boss: u.boss });
+    drawUnit(ctx, u.glyph, p.x, p.y - 7, 42, { side: u.side, active, boss: u.boss });
     // HP bar under each unit (small, always visible).
-    const w = 34;
+    const w = 40;
     const hp = Math.max(0, u.hp / u.maxHp);
     ctx.fillStyle = 'rgba(30, 16, 6, 0.55)';
     ctx.fillRect(p.x - w / 2, p.y + 8, w, 5);
@@ -621,47 +621,116 @@ export function drawVictory(ctx, run, battle) {
   ctx.arc(W / 2, 250, 170, 0, Math.PI * 2);
   ctx.fill();
 
-  const x = W / 2 - 330;
-  const y = 120;
-  const w = 660;
-  const h = 480;
+  const x = W / 2 - 360;
+  const y = 96;
+  const w = 720;
+  const h = 604;
   panel(ctx, x, y, w, h, 'rgba(255, 250, 236, 0.97)');
+
+  // A gold ribbon on the card's top edge.
+  ctx.fillStyle = PALETTE.gold;
+  ctx.beginPath();
+  ctx.roundRect(x + w / 2 - 130, y - 16, 260, 32, 8);
+  ctx.fill();
+  ctx.strokeStyle = PALETTE.goldDeep;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#5c3008';
+  ctx.font = '800 16px "Trebuchet MS", sans-serif';
+  ctx.fillText('THE SUN KEPT ITS OWN LEDGER', W / 2, y + 5);
+
   ctx.textAlign = 'center';
   ctx.fillStyle = PALETTE.ink;
-  ctx.font = '800 38px "Trebuchet MS", sans-serif';
-  ctx.fillText('LEDGER CLOSED', W / 2, y + 62);
+  ctx.font = '800 40px "Trebuchet MS", sans-serif';
+  ctx.fillText('LEDGER CLOSED', W / 2, y + 68);
   ctx.font = FONT;
   ctx.fillStyle = PALETTE.inkSoft;
-  ctx.fillText(`${battle.map.name}  ·  ${battle.map.act ? 'Act ' + battle.map.act : ''} cleared`, W / 2, y + 94);
+  ctx.fillText(`${battle.map.name}  ·  ${battle.map.act ? 'Act ' + battle.map.act : ''} cleared  ·  ${run.morale} morale in hand`, W / 2, y + 100);
 
-  const rows = [
+  // The battle's tally, full width, big and quiet.
+  const tally = [
     ['Rounds fought', battle.ledger.rounds],
     ['Foes felled', battle.ledger.foes],
     ['Morale spent', battle.ledger.morale],
     ['Maps cleared', run.ledger.wins],
-    ['Medals', run.medals.length],
   ];
-  rows.forEach(([label, value], i) => {
-    const ry = y + 150 + i * 46;
-    ctx.textAlign = 'left';
+  ctx.textAlign = 'left';
+  tally.forEach(([label, value], i) => {
+    const ry = y + 156 + i * 44;
     ctx.fillStyle = PALETTE.inkSoft;
     ctx.font = FONT;
-    ctx.fillText(label, x + 40, ry);
+    ctx.fillText(label, x + 44, ry);
     ctx.textAlign = 'right';
     ctx.fillStyle = PALETTE.ink;
     ctx.font = FONT_BIG;
-    ctx.fillText(String(value), x + w - 40, ry);
+    ctx.fillText(String(value), x + w - 44, ry);
+    ctx.textAlign = 'left';
     ctx.strokeStyle = 'rgba(120, 70, 20, 0.18)';
     ctx.beginPath();
-    ctx.moveTo(x + 40, ry + 14);
-    ctx.lineTo(x + w - 40, ry + 14);
+    ctx.moveTo(x + 44, ry + 17);
+    ctx.lineTo(x + w - 44, ry + 17);
     ctx.stroke();
   });
-  // Medal pips.
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#9a6a1e';
+
+  // Medals as drawn chips, three to a row.
+  ctx.fillStyle = PALETTE.ink;
+  ctx.font = FONT;
+  ctx.fillText('MEDALS', x + 44, y + 360);
+  const medals = (run.medals ?? []).slice(-6);
+  if (!medals.length) {
+    ctx.fillStyle = PALETTE.inkSoft;
+    ctx.font = FONT_SMALL;
+    ctx.fillText('none yet - the ledger keeps counting', x + 44, y + 388);
+  }
+  medals.forEach((id, i) => {
+    const m = MEDALS.find((x2) => x2.id === id);
+    const cx = x + 64 + (i % 3) * 236;
+    const cy = y + 394 + Math.floor(i / 3) * 36;
+    ctx.fillStyle = i % 2 ? '#e8b23c' : '#d98a4a';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 6, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#7a4a10';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#fff4dc';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 6, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = PALETTE.ink;
+    ctx.font = FONT_SMALL;
+    ctx.fillText(m ? m.name : id, cx + 24, cy - 1);
+  });
+
+  // How far into the campaign this run is: three acts, the current one lit.
+  ctx.fillStyle = PALETTE.inkSoft;
   ctx.font = FONT_SMALL;
-  ctx.fillText(run.medals.slice(-8).map((m) => m.toUpperCase()).join('  ·  ') || 'NO MEDALS YET', W / 2, y + h - 34);
+  ctx.fillText(`ACT ${run.act} OF 3`, x + 44, y + 472);
+  for (let i = 0; i < 3; i++) {
+    const px = x + 150 + i * 190;
+    ctx.fillStyle = i < run.act ? PALETTE.gold : 'rgba(120, 70, 20, 0.16)';
+    ctx.beginPath();
+    ctx.roundRect(px, y + 456, 176, 16, 8);
+    ctx.fill();
+  }
+
+  // The squad that closed the ledger, drawn at the card's foot.
+  ctx.strokeStyle = 'rgba(120, 70, 20, 0.18)';
+  ctx.beginPath();
+  ctx.moveTo(x + 40, y + h - 104);
+  ctx.lineTo(x + w - 40, y + h - 104);
+  ctx.stroke();
+  const squad = run.squad ?? [];
+  const gap = 120;
+  squad.forEach((cls, i) => {
+    const sx = W / 2 - ((squad.length - 1) * gap) / 2 + i * gap;
+    drawUnit(ctx, cls.id, sx, y + h - 58, 34, { side: 'ally' });
+    ctx.textAlign = 'center';
+    ctx.font = FONT_SMALL;
+    ctx.fillStyle = PALETTE.inkSoft;
+    ctx.fillText(cls.name, sx, y + h - 30);
+  });
 }
 
 // ---- helpers -------------------------------------------------------------------------------

@@ -38,7 +38,7 @@ export function startingRun(seed = 1, difficultyId = 'drift') {
     medals: [],
     morale: 4,
     wounds: {},
-    ledger: { rounds: 0, foes: 0, wins: 0, losses: 0, moraleSpent: 0, maps: [] },
+    ledger: { rounds: 0, foes: 0, wins: 0, losses: 0, moraleSpent: 0, maps: [], medals: [] },
   };
 }
 
@@ -67,7 +67,10 @@ export function finishBattle(run, battle) {
   if (battle.status === 'won') {
     run.ledger.wins += 1;
     run.ledger.maps.push(battle.map.id);
-    for (const id of battle.medals ?? []) run.medals.push(id);
+    for (const id of battle.medals ?? []) {
+      run.medals.push(id);
+      run.ledger.medals.push(id);
+    }
     run.mapIndex += 1;
     const actSize = mapsOfAct(run.act).length;
     if (run.mapIndex >= actSize && run.act < ACTS.length) {
